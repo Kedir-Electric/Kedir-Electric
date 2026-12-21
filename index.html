@@ -65,9 +65,9 @@
 
     <div class="card">
       <h2>🔍 የእቃውን ሁኔታ ይፈትሹ</h2>
-      <p class="hint">በደረሰኝዎ ላይ ያለውን ኮድ ያስገቡ (ለምሳሌ፡ 101 ወይም 102)</p>
+      <p class="hint">በደረሰኝዎ ላይ ያለውን ኮድ ያስገቡ (ለምሳሌ፡ 05 ወይም 101)</p>
       <div class="search-box">
-        <input type="text" id="codeInput" placeholder="ኮድ ያስገቡ (ምሳሌ: 101)">
+        <input type="text" id="codeInput" placeholder="ኮድ ያስገቡ (ምሳሌ: 05)">
         <button type="button" onclick="checkStatus()">ፈልግ</button>
       </div>
       <div id="resultBox" class="result"></div>
@@ -85,6 +85,7 @@
 
   <script>
     const orders = {
+      "05": { name: "ጀማል", item: "የሆነ ምጣድ (ትዕዛዝ)", status: "ምጣድ አዟል", total: 0, deposit: 0 },
       "101": { name: "አበበ ከበደ", item: "የኤሌክትሪክ ምጣድ", status: "ተጠናቆ ዝግጁ ነው", total: 1200, deposit: 500 },
       "102": { name: "ሰላማዊት ታደሰ", item: "ባለ 2 አይን ስቶቭ", status: "በጥገና ላይ", total: 900, deposit: 300 },
       "103": { name: "ዳዊት መኮንን", item: "አዲስ የኤሌክትሪክ ምጣድ", status: "ተዘጋጅቷል", total: 3500, deposit: 3500 }
