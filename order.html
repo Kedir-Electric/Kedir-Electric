@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>kedir-app — የምጣድና ስቶቭ ማዘዣ</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #f3f6fb; color: #1f2937; }
+    .container { max-width: 480px; margin: 0 auto; }
+    .header {
+      background: #14532d; color: #fff; padding: 16px; border-radius: 14px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+    }
+    .header h1 { margin: 0; font-size: 20px; }
+    .back-link {
+      color: #dcfce7; text-decoration: none; font-size: 13px; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.35); padding: 6px 10px; border-radius: 8px;
+    }
+    .card {
+      background: #fff; padding: 16px; border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; color: #374151; }
+    input, select {
+      width: 100%; padding: 11px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 15px;
+    }
+    .summary {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 12px; margin-top: 14px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 15px; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block;
+    }
+    .badge-done { background: #dcfce7; color: #166534; border: 1px solid #22c55e; }
+    .badge-progress { background: #fef9c3; color: #854d0e; border: 1px solid #eab308; }
+    .badge-not-started { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+    .btn-send {
+      width: 100%; margin-top: 14px; padding: 13px; background: #16a34a; color: #fff;
+      border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer;
+    }
+    .btn-copy {
+      width: 100%; margin-top: 8px; padding: 10px; background: #e5e7eb; color: #111827;
+      border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .price-item {
+      display: flex; justify-content: space-between; padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9; font-size: 14px;
+    }
+    .price-item:last-child { border-bottom: none; }
+    .price-val { font-weight: bold; color: #15803d; }
+    .status-msg { margin-top: 8px; font-size: 13px; color: #065f46; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>kedir-app</h1>
+      <a class="back-link" href="index.html">← ወደ ሁኔታ ፍተሻ</a>
+    </div>
+
+    <div class="card">
+      <label for="customerName">የደንበኛ ስም</label>
+      <input type="text" id="customerName" placeholder="ለምሳሌ፡ ጀማል">
+
+      <label for="itemSelect">የምጣድ / ስቶቭ አይነት</label>
+      <select id="itemSelect" onchange="updateTotals()">
+        <option value="10500" data-name="አዲስ ኖርማል ምጣድ">አዲስ ኖርማል ምጣድ (10500 ብር)</option>
+        <option value="15000" data-name="አዲስ ተንቀሳቃሽ ምጣድ">አዲስ ተንቀሳቃሽ ምጣድ (15000 ብር)</option>
+        <option value="1200" data-name="የምጣድ ሬዚስታንስ ቅያሬ">የምጣድ ሬዚስታንስ ቅያሬ (1200 ብር)</option>
+        <option value="3000" data-name="የምጣድ ሽክላ ቅያሬ">የምጣድ ሽክላ ቅያሬ (3000 ብር)</option>
+        <option value="3200" data-name="ባለ 2 ሽክላ ኖርማል ስቶቭ">ባለ 2 ሽክላ ኖርማል ስቶቭ (3200 ብር)</option>
+        <option value="4000" data-name="የተቀላቀለ ኖርማል ስቶቭ">የተቀላቀለ ኖርማል ስቶቭ (4000 ብር)</option>
+        <option value="5000" data-name="DS Coil ስቶቭ">DS Coil ስቶቭ (5000 ብር)</option>
+        <option value="4500" data-name="የተቀላቀለ DS ስቶቭ">የተቀላቀለ DS ስቶቭ (4500 ብር)</option>
+      </select>
+
+      <label for="statusSelect">የሥራ ሁኔታ</label>
+      <select id="statusSelect" onchange="updateStatusPreview()">
+        <option value="ገና አልተጀመረም">ገና አልተጀመረም (ቀይ)</option>
+        <option value="በመሰራት ላይ">በመሰራት ላይ (ቢጫ)</option>
+        <option value="አልቋል">አልቋል (አረንጓዴ)</option>
+      </select>
+
+      <label for="orderDate">የትዕዛዝ ቀን</label>
+      <input type="text" id="orderDate" value="ጥር/10/2016">
+
+      <label for="pickupDate">መውሰድ የሚፈልጉት ቀን</label>
+      <input type="text" id="pickupDate" value="ጥር/30/2016">
+
+      <label for="depositInput">የተከፈለ ቀብዲ (ብር)</label>
+      <input type="number" id="depositInput" value="4000" min="0" oninput="updateTotals()">
+
+      <div class="summary">
+        <div class="row"><span>ጠቅላላ ዋጋ:</span><strong id="totalText">5000 ብር</strong></div>
+        <div class="row"><span>ቀሪ ክፍያ:</span><strong id="remainingText" style="color:#dc2626;">1000 ብር</strong></div>
+        <div class="row"><span>ሁኔታ:</span><span id="statusPreview" class="badge badge-not-started">ገና አልተጀመረም</span></div>
+      </div>
+
+      <button type="button" class="btn-send" onclick="sendOrderToWhatsApp()">ትዕዛዝ ላክ</button>
+      <button type="button" class="btn-copy" onclick="copyOrderText()">ጽሑፉን ኮፒ አድርግ</button>
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px 0;font-size:17px;">💰 አጠቃላይ የዋጋ ዝርዝር</h2>
+      <div id="priceList"></div>
+    </div>
+  </div>
+
+  <script>
+    // የራስህን WhatsApp ቁጥር እዚህ አስገባ (ያለ + እና ያለ ክፍተት፣ ለምሳሌ 251911000000)
+    const WHATSAPP_PHONE = "2519XXXXXXXX";
+
+    const priceCatalog = [
+      { name: "አዲስ ኖርማል ምጣድ", price: 10500 },
+      { name: "አዲስ ተንቀሳቃሽ ምጣድ", price: 15000 },
+      { name: "የምጣድ ሬዚስታንስ ቅያሬ", price: 1200 },
+      { name: "የምጣድ ሽክላ ቅያሬ", price: 3000 },
+      { name: "ባለ 2 ሽክላ ኖርማል ስቶቭ", price: 3200 },
+      { name: "የተቀላቀለ ኖርማል ስቶቭ", price: 4000 },
+      { name: "DS Coil ስቶቭ", price: 5000 },
+      { name: "የተቀላቀለ DS ስቶቭ", price: 4500 }
+    ];
+
+    const priceListEl = document.getElementById("priceList");
+    priceCatalog.forEach(item => {
+      priceListEl.innerHTML += `
+        <div class="price-item">
+          <span>${item.name}</span>
+          <span class="price-val">${item.price} ብር</span>
+        </div>`;
+    });
+
+    document.getElementById("itemSelect").value = "5000";
+
+    function updateStatusPreview() {
+      const status = document.getElementById("statusSelect").value;
+      const el = document.getElementById("statusPreview");
+      el.textContent = status;
+      el.className = "badge " + (
+        status === "አልቋል" ? "badge-done" :
+        status === "በመሰራት ላይ" ? "badge-progress" :
+        "badge-not-started"
+      );
+    }
+
+    function getOrderSummary() {
+      const select = document.getElementById("itemSelect");
+      const total = Number(select.value) || 0;
+      const itemName = select.options[select.selectedIndex].dataset.name;
+      const name = document.getElementById("customerName").value.trim() || "ያልተገለጸ";
+      const status = document.getElementById("statusSelect").value;
+      const orderDate = document.getElementById("orderDate").value.trim() || "-";
+      const pickupDate = document.getElementById("pickupDate").value.trim() || "-";
+      const deposit = Math.max(0, Number(document.getElementById("depositInput").value) || 0);
+      const remaining = Math.max(0, total - deposit);
+
+      return { name, itemName, status, orderDate, pickupDate, total, deposit, remaining };
+    }
+
+    function updateTotals() {
+      const s = getOrderSummary();
+      document.getElementById("totalText").textContent = `${s.total} ብር`;
+      document.getElementById("remainingText").textContent = `${s.remaining} ብር`;
+    }
+
+    function buildWhatsAppMessage(s) {
+      return [
+        "⚡ Kedir Electric - አዲስ ትዕዛዝ",
+        `ደንበኛ: ${s.name}`,
+        `እቃ: ${s.itemName}`,
+        `ሁኔታ: ${s.status}`,
+        `የትዕዛዝ ቀን: ${s.orderDate}`,
+        `መውሰጃ ቀን: ${s.pickupDate}`,
+        `ጠቅላላ ዋጋ: ${s.total} ብር`,
+        `ቀብዲ: ${s.deposit} ብር`,
+        `ቀሪ ክፍያ: ${s.remaining} ብር`
+      ].join("\n");
+    }
+
+    function sendOrderToWhatsApp() {
+      const statusEl = document.getElementById("statusMsg");
+      if (!/^\d{9,15}$/.test(WHATSAPP_PHONE) || WHATSAPP_PHONE.includes("X")) {
+        statusEl.textContent = "እባክዎ በኮዱ ውስጥ WHATSAPP_PHONE ቁጥርዎን በትክክል ያስገቡ (ለምሳሌ 2519...)።";
+        return;
+      }
+
+      const s = getOrderSummary();
+      const message = buildWhatsAppMessage(s);
+      const url = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+
+      const opened = window.open(url, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        window.location.href = url;
+      }
+      statusEl.textContent = "ወደ WhatsApp እየተላከ ነው...";
+    }
+
+    async function copyOrderText() {
+      const statusEl = document.getElementById("statusMsg");
+      const message = buildWhatsAppMessage(getOrderSummary());
+      try {
+        await navigator.clipboard.writeText(message);
+        statusEl.textContent = "የትዕዛዝ ጽሑፍ ተቀድቷል።";
+      } catch {
+        statusEl.textContent = "ኮፒ ማድረግ አልተቻለም።";
+      }
+    }
+
+    updateTotals();
+    updateStatusPreview();
+  </script>
+</body>
+</html>
